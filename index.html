@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tic-Tac-Toe Game</title>
+<style>
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body {
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        background: linear-gradient(135deg, #f9d423 0%, #ff4e50 100%);
+        min-height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+
+    .game-container {
+        display: flex;
+        flex-direction: column;
+        background: #fff;
+        border-radius: 25px;
+        padding: 2rem;
+        box-shadow: 0 25px 50px rgba(0,0,0,0.2);
+        width: 90%;
+        max-width: 900px;
+    }
+
+    /* Game title */
+    .game-title {
+        text-align: center;
+        background: #667eea;
+        color: white;
+        font-size: 3rem;
+        font-weight: 700;
+        padding: 1rem 0;
+        border-radius: 15px;
+        margin-bottom: 2rem;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+    }
+
+    /* Main layout */
+    .main-layout {
+        display: flex;
+        justify-content: space-between;
+        gap: 1.5rem;
+        flex-wrap: wrap;
+    }
+
+    /* Left panel: game modes */
+    .game-modes {
+        flex: 1;
+        min-width: 150px;
+        background: #f1f5f9;
+        padding: 1rem;
+        border-radius: 15px;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+        align-items: center;
+    }
+
+    .mode-btn {
+        background: #667eea;
+        color: white;
+        border: none;
+        padding: 0.75rem 1rem;
+        border-radius: 25px;
+        cursor: pointer;
+        font-size: 1rem;
+        font-weight: 600;
+        width: 100%;
+        transition: all 0.3s ease;
+    }
+
+    .mode-btn:hover { background: #5a67d8; transform: translateY(-2px); }
+    .mode-btn.active { background: #764ba2; }
+
+    /* Center panel: game board */
+    .center-panel {
+        flex: 2;
+        min-width: 250px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
+
+    .game-board {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 12px;
+        background: #f0f4f8;
+        padding: 15px;
+        border-radius: 20px;
+        box-shadow: inset 0 3px 6px rgba(0,0,0,0.05);
+    }
+
+    .cell {
+        width: 90px;
+        height: 90px;
+        background: #fff;
+        border: none;
+        border-radius: 15px;
+        font-size: 2.5rem;
+        font-weight: bold;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    }
+
+    .cell:hover { background: #edf2f7; transform: scale(1.08); }
+    .cell.x { color: #ff4d4d; }
+    .cell.o { color: #22c55e; }
+    .cell:disabled { cursor: not-allowed; opacity: 0.9; }
+
+    .current-player {
+        font-size: 1.3rem;
+        font-weight: 600;
+        color: #764ba2;
+        margin: 1rem 0;
+    }
+
+    /* Right panel: results */
+    .result-panel {
+        flex: 1;
+        min-width: 150px;
+        background: #f1f5f9;
+        padding: 1rem;
+        border-radius: 15px;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+        align-items: center;
+    }
+
+    .score {
+        text-align: center;
+    }
+
+    .score-label { font-size: 0.9rem; color: #555; margin-bottom: 0.25rem; }
+    .score-value { font-size: 1.5rem; font-weight: bold; color: #667eea; }
+
+    .game-status {
+        font-size: 1.3rem;
+        font-weight: 600;
+        min-height: 2rem;
+        text-align: center;
+    }
+
+    .winner { color: #10b981; }
+    .draw { color: #f97316; }
+
+    /* Reset button */
+    .reset-btn {
+        background: #10b981;
+        color: white;
+        border: none;
+        padding: 0.75rem 2rem;
+        border-radius: 30px;
+        cursor: pointer;
+        font-size: 1rem;
+        font-weight: 600;
+        margin-top: 2rem;
+        transition: all 0.3s ease;
+        align-self: center;
+    }
+
+    .reset-btn:hover { background: #059669; transform: translateY(-2px); }
+</style>
+</head>
+<body>
+
+<div class="game-container">
+    <div class="game-title">Tic-Tac-Toe</div>
+
+    <div class="main-layout">
+        <div class="game-modes">
+            <button class="mode-btn active" onclick="setGameMode('player', this)">Player vs Player</button>
+            <button class="mode-btn" onclick="setGameMode('computer', this)">Player vs Computer</button>
+        </div>
+
+        <div class="center-panel">
+            <div class="current-player" id="currentPlayer">Player X's Turn</div>
+            <div class="game-board" id="gameBoard">
+                <button class="cell" onclick="makeMove(0)"></button>
+                <button class="cell" onclick="makeMove(1)"></button>
+                <button class="cell" onclick="makeMove(2)"></button>
+                <button class="cell" onclick="makeMove(3)"></button>
+                <button class="cell" onclick="makeMove(4)"></button>
+                <button class="cell" onclick="makeMove(5)"></button>
+                <button class="cell" onclick="makeMove(6)"></button>
+                <button class="cell" onclick="makeMove(7)"></button>
+                <button class="cell" onclick="makeMove(8)"></button>
+            </div>
+        </div>
+
+        <div class="result-panel">
+            <div class="score">
+                <div class="score-label">Player X Wins</div>
+                <div class="score-value" id="scoreX">0</div>
+            </div>
+            <div class="score">
+                <div class="score-label">Draws</div>
+                <div class="score-value" id="scoreDraw">0</div>
+            </div>
+            <div class="score">
+                <div class="score-label" id="playerOLabel">Player O Wins</div>
+                <div class="score-value" id="scoreO">0</div>
+            </div>
+            <div class="game-status" id="gameStatus"></div>
+        </div>
+    </div>
+
+    <button class="reset-btn" onclick="resetGame()">New Game</button>
+</div>
+
+<script>
+let board = ['', '', '', '', '', '', '', '', ''];
+let currentPlayer = 'X';
+let gameActive = true;
+let gameMode = 'player';
+let scores = { X:0, O:0, draw:0 };
+const winningConditions = [
+    [0,1,2],[3,4,5],[6,7,8],
+    [0,3,6],[1,4,7],[2,5,8],
+    [0,4,8],[2,4,6]
+];
+const cells = document.querySelectorAll('.cell');
+const gameStatus = document.getElementById('gameStatus');
+const currentPlayerDisplay = document.getElementById('currentPlayer');
+const playerOLabel = document.getElementById('playerOLabel');
+
+// Line 251: setGameMode function updated to accept buttonElement
+function setGameMode(mode, buttonElement){
+    gameMode = mode;
+    document.querySelectorAll('.mode-btn').forEach(btn => btn.classList.remove('active'));
+    // Line 255: Fixed error by using 'buttonElement' which is 'this' from HTML
+    buttonElement.classList.add('active');
+    playerOLabel.textContent = mode==='computer'?'Computer Wins':'Player O Wins';
+    resetGame();
+}
+
+function makeMove(index){
+    if(board[index]!==''||!gameActive) return;
+    board[index]=currentPlayer;
+    cells[index].textContent=currentPlayer;
+    cells[index].classList.add(currentPlayer.toLowerCase());
+    cells[index].disabled=true;
+
+    if(checkWinner()){
+        gameActive=false;
+        gameStatus.textContent = `Player ${currentPlayer} Wins!`;
+        gameStatus.classList.add('winner');
+        scores[currentPlayer]++;
+        updateScoreBoard();
+        return;
+    }
+    if(checkDraw()){
+        gameActive=false;
+        gameStatus.textContent="It's a Draw!";
+        gameStatus.classList.add('draw');
+        scores.draw++;
+        updateScoreBoard();
+        return;
+    }
+
+    currentPlayer = currentPlayer==='X'?'O':'X';
+    updateCurrentPlayerDisplay();
+
+    // Line 303: No error found here. Keeping the logic as is.
+    if(gameMode==='computer' && currentPlayer==='O' && gameActive) setTimeout(computerMove,500);
+}
+
+function computerMove(){
+    if(!gameActive) return;
+    let move = findBestMove('O');
+    if(move!==-1){ makeMove(move); return; }
+    move=findBestMove('X');
+    if(move!==-1){ makeMove(move); return; }
+    if(board[4]===''){ makeMove(4); return; }
+    const corners=[0,2,6,8].filter(i=>board[i]==='');
+    if(corners.length){ makeMove(corners[Math.floor(Math.random()*corners.length)]); return; }
+    const availableMoves = board.map((c,i)=>c===''?i:null).filter(v=>v!==null);
+    if(availableMoves.length) makeMove(availableMoves[Math.floor(Math.random()*availableMoves.length)]);
+}
+
+function findBestMove(player){
+    for(let c of winningConditions){
+        const [a,b,c1]=c;
+        const line=[board[a],board[b],board[c1]];
+        if(line.filter(cell=>cell===player).length===2 && line.includes('')) return c[line.indexOf('')];
+    }
+    return -1;
+}
+
+function checkWinner(){ return winningConditions.some(c=>{ const [a,b,c1]=c; return board[a]&&board[a]===board[b]&&board[a]===board[c1]; }); }
+function checkDraw(){ return board.every(c=>c!==''); }
+
+function updateCurrentPlayerDisplay(){
+    if(!gameActive) return;
+    currentPlayerDisplay.textContent = gameMode === 'computer' && currentPlayer === 'O' 
+        ? "Computer's Turn" 
+        : `Player ${currentPlayer}'s Turn`;
+}
+
+
+function updateScoreBoard(){
+    document.getElementById('scoreX').textContent=scores.X;
+    document.getElementById('scoreO').textContent=scores.O;
+    document.getElementById('scoreDraw').textContent=scores.draw;
+}
+
+function resetGame(){
+    board.fill('');
+    currentPlayer='X';
+    gameActive=true;
+    gameStatus.textContent='';
+    gameStatus.classList.remove('winner','draw');
+    cells.forEach(c=>{ c.textContent=''; c.disabled=false; c.classList.remove('x','o'); });
+    updateCurrentPlayerDisplay();
+}
+
+updateCurrentPlayerDisplay();
+</script>
+
+</body>
+</html>
